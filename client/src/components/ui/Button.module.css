@@ -1,0 +1,76 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  border-radius: var(--ss-radius-sm);
+  transition: all var(--ss-transition);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: linear-gradient(135deg, var(--ss-secondary), var(--ss-accent));
+  color: white;
+  padding: 0.625rem 1.25rem;
+}
+
+.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(107, 63, 160, 0.4);
+}
+
+.secondary {
+  background: var(--ss-surface);
+  color: var(--ss-text);
+  border: 1px solid var(--ss-border);
+  padding: 0.625rem 1.25rem;
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--ss-surface-hover);
+  border-color: var(--ss-secondary);
+}
+
+.ghost {
+  color: var(--ss-text-muted);
+  padding: 0.5rem 0.75rem;
+}
+
+.ghost:hover:not(:disabled) {
+  color: var(--ss-text);
+  background: var(--ss-surface);
+}
+
+.danger {
+  background: var(--ss-danger);
+  color: white;
+  padding: 0.625rem 1.25rem;
+}
+
+.danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.sm { font-size: 0.8125rem; padding: 0.375rem 0.75rem; }
+.md { font-size: 0.875rem; }
+.lg { font-size: 1rem; padding: 0.75rem 1.5rem; }
+
+.loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,40 @@
+.cta {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease;
+  touch-action: manipulation;
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+}
+
+[dir="rtl"] .cta {
+  right: auto;
+  left: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .cta {
+    bottom: 1rem;
+    right: 1rem;
+    left: 1rem;
+    justify-content: center;
+  }
+
+  [dir="rtl"] .cta {
+    left: 1rem;
+    right: 1rem;
+  }
+}

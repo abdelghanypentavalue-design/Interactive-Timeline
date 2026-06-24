@@ -1,0 +1,68 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ss-background);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(107, 63, 160, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(45, 27, 78, 0.3) 0%, transparent 50%);
+  padding: 1rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-lg);
+  padding: 2.5rem;
+  box-shadow: var(--ss-shadow);
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--ss-secondary), var(--ss-accent));
+  border-radius: var(--ss-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: white;
+  margin: 0 auto 1rem;
+}
+
+.brand h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.brand p {
+  font-size: 0.8125rem;
+  color: var(--ss-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.error {
+  color: var(--ss-danger);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.submit {
+  width: 100%;
+  margin-top: 0.5rem;
+}

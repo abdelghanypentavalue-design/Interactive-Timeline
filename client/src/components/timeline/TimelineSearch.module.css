@@ -1,0 +1,96 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10vh;
+  animation: fadeIn 0.2s ease;
+}
+
+.panel {
+  width: 90%;
+  max-width: 600px;
+  background: var(--tl-background, var(--ss-surface));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--ss-radius-lg);
+  overflow: hidden;
+  animation: slideUp 0.3s ease;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  gap: 0.75rem;
+}
+
+.searchIcon {
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.closeBtn {
+  color: rgba(255, 255, 255, 0.5);
+  padding: 0.25rem;
+}
+
+.results {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.resultItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  text-align: start;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background var(--ss-transition);
+  color: inherit;
+}
+
+.resultItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.resultYear {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--tl-accent, var(--ss-accent));
+  flex-shrink: 0;
+  min-width: 3rem;
+}
+
+.resultItem strong {
+  display: block;
+  font-size: 0.9375rem;
+  margin-bottom: 0.25rem;
+}
+
+.resultItem p {
+  font-size: 0.8125rem;
+  opacity: 0.6;
+  line-height: 1.4;
+}
+
+.noResults {
+  padding: 2rem;
+  text-align: center;
+  opacity: 0.5;
+}

@@ -1,0 +1,111 @@
+.container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  position: relative;
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+}
+
+.line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%);
+}
+
+[dir="rtl"] .line {
+  left: 50%;
+  right: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+  cursor: pointer;
+}
+
+.left {
+  flex-direction: row;
+  padding-right: calc(50% + 2rem);
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.right {
+  flex-direction: row-reverse;
+  padding-left: calc(50% + 2rem);
+  justify-content: flex-end;
+  text-align: start;
+}
+
+[dir="rtl"] .left {
+  padding-right: 0;
+  padding-left: calc(50% + 2rem);
+  flex-direction: row-reverse;
+  text-align: start;
+}
+
+[dir="rtl"] .right {
+  padding-left: 0;
+  padding-right: calc(50% + 2rem);
+  flex-direction: row;
+  text-align: end;
+}
+
+.node {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: white;
+  z-index: 2;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.activeNode {
+  width: 56px;
+  height: 56px;
+  box-shadow: 0 0 20px var(--tl-accent);
+}
+
+.card {
+  flex: 1;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+.activeCard {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .line {
+    left: 1.5rem;
+    transform: none;
+  }
+  .left, .right {
+    padding-left: 3.5rem !important;
+    padding-right: 0 !important;
+    flex-direction: row !important;
+    text-align: start !important;
+  }
+  .node {
+    left: 1.5rem;
+    transform: translateX(-50%);
+  }
+}

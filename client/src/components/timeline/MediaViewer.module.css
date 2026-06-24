@@ -1,0 +1,152 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.viewer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.counter {
+  font-size: 0.8125rem;
+  opacity: 0.6;
+}
+
+.tools {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tools button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: white;
+  transition: background var(--ss-transition);
+}
+
+.tools button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 0;
+  padding: 0 3rem;
+}
+
+.mediaContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  max-height: 100%;
+}
+
+.image {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+  user-select: none;
+}
+
+.video {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: var(--ss-radius-sm);
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  z-index: 10;
+  transition: background var(--ss-transition);
+  touch-action: manipulation;
+}
+
+.navBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.navBtn:disabled {
+  opacity: 0.2;
+}
+
+.navPrev { left: 0.5rem; }
+.navNext { right: 0.5rem; }
+
+.thumbnails {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0.75rem;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.thumb {
+  width: 60px;
+  height: 45px;
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0.5;
+  border: 2px solid transparent;
+  transition: all var(--ss-transition);
+  flex-shrink: 0;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activeThumb {
+  opacity: 1;
+  border-color: var(--tl-accent, var(--ss-accent));
+}
+
+@media (max-width: 640px) {
+  .content {
+    padding: 0 0.5rem;
+  }
+  .navBtn {
+    width: 36px;
+    height: 36px;
+  }
+}

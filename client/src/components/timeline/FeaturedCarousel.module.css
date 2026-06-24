@@ -1,0 +1,67 @@
+.section {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.heading {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.track {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.track::-webkit-scrollbar {
+  height: 4px;
+}
+
+.card {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+  border: 1px solid;
+  border-radius: var(--ss-radius);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card img,
+.placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.cardBody {
+  padding: 0.625rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.year {
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}

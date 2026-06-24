@@ -1,0 +1,52 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ss-text-muted);
+  line-height: 1.4;
+}
+
+.input {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+  padding: 0.625rem 0.875rem;
+  color: var(--ss-text);
+  transition: border-color var(--ss-transition);
+  width: 100%;
+  min-height: var(--ss-field-height);
+  box-sizing: border-box;
+}
+
+textarea.input {
+  min-height: var(--ss-textarea-min-height);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.input[dir="rtl"] {
+  font-family: var(--ss-font-ar);
+  line-height: 1.8;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ss-accent);
+  box-shadow: 0 0 0 3px rgba(157, 111, 217, 0.15);
+}
+
+.input.error {
+  border-color: var(--ss-danger);
+}
+
+.errorText {
+  font-size: 0.75rem;
+  color: var(--ss-danger);
+}

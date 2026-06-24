@@ -1,0 +1,82 @@
+.container {
+  width: 100%;
+  height: calc(100vh - 100px);
+  height: calc(100dvh - 100px);
+  display: flex;
+  flex-direction: column;
+}
+
+.artifact {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+
+.display {
+  max-width: 800px;
+  width: 100%;
+}
+
+.plaque {
+  padding: 0 1.5rem 1.5rem;
+  flex-shrink: 0;
+}
+
+.plaqueInner {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid;
+  border-radius: var(--ss-radius);
+  background: rgba(0, 0, 0, 0.2);
+  -webkit-overflow-scrolling: touch;
+}
+
+.plaqueItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--ss-radius-sm);
+  flex-shrink: 0;
+  min-width: 120px;
+  text-align: center;
+  color: inherit;
+  transition: all var(--ss-transition);
+  touch-action: manipulation;
+}
+
+.plaqueItem:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.activePlaque {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.plaqueYear {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.plaqueTitle {
+  font-size: 0.8125rem;
+  opacity: 0.8;
+  line-height: 1.3;
+}
+
+.activePlaque .plaqueTitle {
+  opacity: 1;
+  font-weight: 600;
+}
+
+@media (orientation: portrait) {
+  .artifact {
+    padding: 1rem;
+  }
+}

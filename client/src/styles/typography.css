@@ -1,0 +1,79 @@
+/* Typography — correct shapes for EN + AR across the platform */
+
+:root {
+  --ss-font-en: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --ss-font-ar: 'Cairo', 'Segoe UI', 'Tahoma', sans-serif;
+  --ss-field-height: 2.75rem;
+  --ss-textarea-min-height: 7.5rem;
+}
+
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+}
+
+body {
+  font-family: var(--ss-font-en);
+  font-feature-settings: 'kern' 1, 'liga' 1;
+  letter-spacing: -0.01em;
+}
+
+[dir="rtl"] body,
+[dir="rtl"] {
+  font-family: var(--ss-font-ar);
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+
+/* Arabic fields always use Cairo — even inside English admin forms */
+[dir="rtl"],
+.font-ar,
+input[dir="rtl"],
+textarea[dir="rtl"],
+select[dir="rtl"] {
+  font-family: var(--ss-font-ar) !important;
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+/* English fields */
+.font-en,
+input:not([dir="rtl"]),
+textarea:not([dir="rtl"]),
+select:not([dir="rtl"]) {
+  font-family: var(--ss-font-en);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4 {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+input, select {
+  min-height: var(--ss-field-height);
+}
+
+textarea {
+  min-height: var(--ss-textarea-min-height);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+textarea[dir="rtl"] {
+  line-height: 1.8;
+}
