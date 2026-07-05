@@ -1,0 +1,29 @@
+.wrap {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius-sm);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  margin-bottom: 0.5rem;
+  color: var(--ss-text-muted);
+}
+
+.track {
+  height: 6px;
+  background: var(--ss-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ss-accent), #c4a5f5);
+  border-radius: 3px;
+  transition: width 0.2s ease;
+}

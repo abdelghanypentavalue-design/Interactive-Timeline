@@ -44,7 +44,7 @@ export default function StoryLayout({ events, theme, language }: Props) {
       <div className={styles.storyContent}>
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
-            key={event?.id}
+            key={event?.id ?? `event-${activeIndex}`}
             custom={direction}
             initial={{ opacity: 0, x: direction * 60 }}
             animate={{ opacity: 1, x: 0 }}

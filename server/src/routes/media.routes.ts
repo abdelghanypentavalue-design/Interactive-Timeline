@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { upload } from '../middleware/upload.js';
-import { validateParams, asyncHandler } from '../middleware/validate.js';
-import { projectIdParamSchema, mediaIdParamSchema } from '../validators/schemas.js';
-import { uploadMediaFile, deleteMediaFile } from '../services/media.service.js';
+import { validateParams, validateBody, asyncHandler } from '../middleware/validate.js';
+import { projectIdParamSchema, mediaIdParamSchema, updateMediaSchema } from '../validators/schemas.js';
+import { uploadMediaFile, deleteMediaFile, updateMediaFile } from '../services/media.service.js';
 import { linkMediaToEvent, linkMediaToCategory } from '../services/event.service.js';
 import { getMediaTypeFromFile } from '../middleware/upload.js';
 import { paramId } from '../utils/params.js';
@@ -57,6 +57,17 @@ router.post(
     const mediaType = getMediaTypeFromFile(req.file);
     await linkMediaToEvent(eventId, result.id, mediaType);
     res.status(201).json(result);
+  })
+);
+
+router.patch(
+  '/:mediaId',
+  authenticate,
+  validateParams(mediaIdParamSchema),
+  validateBody(updateMediaSchema),
+  asyncHandler(async (req, res) => {
+    const media = await updateMediaFile(paramId(req.params.mediaId), req.body);
+    res.json(media);
   })
 );
 

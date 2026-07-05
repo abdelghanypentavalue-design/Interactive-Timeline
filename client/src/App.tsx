@@ -9,6 +9,8 @@ import ProjectEditorPage from './pages/admin/ProjectEditorPage';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 
 const TimelineViewerPage = lazy(() => import('./pages/public/TimelineViewerPage'));
+const FeedbackPage = lazy(() => import('./pages/public/FeedbackPage'));
+const EmbedWidgetPage = lazy(() => import('./pages/public/EmbedWidgetPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuthStore();
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="projects/:id" element={<ProjectEditorPage />} />
         </Route>
         <Route path="/timeline/:slug" element={<TimelineViewerPage />} />
+        <Route path="/timeline/:slug/feedback" element={<FeedbackPage />} />
+        <Route path="/embed/:slug/:widget" element={<EmbedWidgetPage />} />
         <Route path="/" element={<Navigate to="/admin" replace />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>

@@ -1,0 +1,61 @@
+.list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+}
+
+.dot_ok {
+  background: #22c55e;
+}
+
+.dot_warn {
+  background: #f59e0b;
+}
+
+.dot_error {
+  background: #ef4444;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.score {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ss-accent);
+}
+
+.scoreLabel {
+  font-size: 0.75rem;
+  color: var(--ss-text-muted);
+}
+
+.blocked {
+  font-size: 0.8125rem;
+  color: #ef4444;
+  margin-top: 0.5rem;
+}

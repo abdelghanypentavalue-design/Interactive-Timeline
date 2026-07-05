@@ -1,4 +1,5 @@
-import { Image, Video, FileText, Music, Star } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Image, Video, FileText, Music, Star, Heart } from 'lucide-react';
 
 import type { TimelineEvent, Theme, Language } from '../types';
 
@@ -7,7 +8,13 @@ import { getLocalizedField } from '../types';
 import { bestImageUrl } from '../lib/mediaUrl';
 
 import { useTimelineStore } from '../stores/timelineStore';
+import { isFavorite, toggleFavorite } from '../lib/timelineEngagement';
 import MediaGallery from './timeline/MediaGallery';
+import EventShareMenu from './timeline/EventShareMenu';
+import VirtualTourButton from './timeline/VirtualTourButton';
+import EventAudioStory from './timeline/EventAudioStory';
+import BeforeAfterSlider from './timeline/BeforeAfterSlider';
+import ImpactStat from './timeline/ImpactStat';
 
 import styles from './EventCard.module.css';
 
@@ -30,8 +37,15 @@ interface Props {
 
 
 export default function EventCard({ event, theme, language, layout = 'default', compact = false }: Props) {
-
   const openMediaViewer = useTimelineStore((s) => s.openMediaViewer);
+  const bumpFavorites = useTimelineStore((s) => s.bumpFavorites);
+  const favoritesRevision = useTimelineStore((s) => s.favoritesRevision);
+  const slug = window.location.pathname.match(/\/timeline\/([^/]+)/)?.[1] || '';
+  const [fav, setFav] = useState(() => isFavorite(slug, event.id));
+
+  useEffect(() => {
+    setFav(isFavorite(slug, event.id));
+  }, [favoritesRevision, slug, event.id]);
 
   const title = getLocalizedField(event, 'title', language);
 
@@ -41,19 +55,26 @@ export default function EventCard({ event, theme, language, layout = 'default', 
 
   const videos = event.videos || [];
 
-
+  const beforeMedia = event.compare_enabled
+    ? images.find((img) => img.id === event.compare_before_media_id)
+    : undefined;
+  const afterMedia = event.compare_enabled
+    ? images.find((img) => img.id === event.compare_after_media_id)
+    : undefined;
+  const showCompare = Boolean(beforeMedia && afterMedia);
 
   const totalMedia =
-
     images.length +
-
     (event.videos?.length || 0) +
-
     (event.documents?.length || 0) +
-
     (event.audios?.length || 0);
 
-
+  const toggleFav = () => {
+    if (!slug) return;
+    toggleFavorite(slug, event.id);
+    setFav(isFavorite(slug, event.id));
+    bumpFavorites();
+  };
 
   return (
 
@@ -73,9 +94,18 @@ export default function EventCard({ event, theme, language, layout = 'default', 
 
 
 
-      {!compact && (images.length > 0 || videos.length > 0) && (
+      {!compact && showCompare && beforeMedia && afterMedia && (
+        <BeforeAfterSlider
+          before={beforeMedia}
+          after={afterMedia}
+          theme={theme}
+          language={language}
+        />
+      )}
 
-        <MediaGallery images={images} videos={videos} theme={theme} altPrefix={title} />
+      {!compact && !showCompare && (images.length > 0 || videos.length > 0) && (
+
+        <MediaGallery images={images} videos={videos} theme={theme} altPrefix={title} eventId={event.id} />
 
       )}
 
@@ -93,9 +123,46 @@ export default function EventCard({ event, theme, language, layout = 'default', 
 
         )}
 
+        {event.stat_value && (
+          <ImpactStat
+            value={event.stat_value}
+            label={
+              (language === 'ar' ? event.stat_label_ar : event.stat_label_en) ||
+              (language === 'ar' ? 'إنجاز' : 'Impact')
+            }
+            theme={theme}
+            language={language}
+          />
+        )}
 
 
-        <h2 className={styles.title}>{title}</h2>
+
+        <div className={styles.titleRow}>
+          <h2 className={styles.title}>{title}</h2>
+          {!compact && (
+            <div className={styles.titleActions} onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className={styles.favBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFav();
+                }}
+                title={language === 'ar' ? 'إضافة للمفضلة' : 'Add to favorites'}
+                style={{ borderColor: `${theme.accent_color}44`, color: fav ? theme.accent_color : theme.text_color }}
+              >
+                <Heart size={16} fill={fav ? 'currentColor' : 'none'} />
+              </button>
+              <EventShareMenu
+                slug={slug}
+                eventId={event.id}
+                eventTitle={title}
+                theme={theme}
+                language={language}
+              />
+            </div>
+          )}
+        </div>
 
 
 
@@ -103,6 +170,22 @@ export default function EventCard({ event, theme, language, layout = 'default', 
 
           <p className={styles.description}>{description}</p>
 
+        )}
+
+        {event.virtual_tour_url && !compact && (
+          <VirtualTourButton
+            url={event.virtual_tour_url}
+            theme={theme}
+            language={language}
+          />
+        )}
+
+        {event.audio_story_url && !compact && (
+          <EventAudioStory
+            url={event.audio_story_url}
+            theme={theme}
+            language={language}
+          />
         )}
 
 

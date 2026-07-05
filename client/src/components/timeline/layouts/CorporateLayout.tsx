@@ -49,7 +49,7 @@ export default function CorporateLayout({ events, theme, language }: Props) {
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key={event?.id}
+            key={event?.id ?? `event-${activeIndex}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}

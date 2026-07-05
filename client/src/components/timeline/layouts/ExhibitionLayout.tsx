@@ -58,7 +58,7 @@ export default function ExhibitionLayout({ events, theme, language }: Props) {
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={events[activeIndex]?.id}
+          key={events[activeIndex]?.id ?? `event-${activeIndex}`}
           className={styles.detail}
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

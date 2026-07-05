@@ -141,6 +141,51 @@
   border-color: var(--tl-accent, var(--ss-accent));
 }
 
+.commentForm {
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.commentTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.commentInput,
+.commentTextarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 0.875rem;
+}
+
+.commentSubmit {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(107, 63, 160, 0.85);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.commentSent {
+  padding: 0.5rem 1.25rem 1rem;
+  font-size: 0.8125rem;
+  color: #86efac;
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .content {
     padding: 0 0.5rem;

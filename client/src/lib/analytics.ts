@@ -3,7 +3,10 @@ type AnalyticsEventType =
   | 'splash_start'
   | 'language_switch'
   | 'cta_click'
-  | 'event_view';
+  | 'event_view'
+  | 'lead_click'
+  | 'share_click'
+  | 'event_dwell';
 
 const trackedSessions = new Set<string>();
 
@@ -14,7 +17,7 @@ function sessionKey(slug: string, type: AnalyticsEventType, extra?: string) {
 export function trackTimelineEvent(
   slug: string,
   type: AnalyticsEventType,
-  meta?: { event_id?: string; language?: 'en' | 'ar' },
+  meta?: { event_id?: string; language?: 'en' | 'ar'; dwell_seconds?: number },
   oncePerSession = false
 ) {
   const key = sessionKey(slug, type, meta?.event_id || meta?.language);

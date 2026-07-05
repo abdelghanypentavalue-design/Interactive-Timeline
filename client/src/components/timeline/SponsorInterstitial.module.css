@@ -1,0 +1,43 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.card {
+  text-align: center;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  max-width: 320px;
+}
+
+.kicker {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.75rem;
+}
+
+.card img {
+  max-height: 64px;
+  max-width: 180px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.card strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.card span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}

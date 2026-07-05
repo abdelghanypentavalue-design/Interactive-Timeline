@@ -2,6 +2,7 @@ export type LayoutStyle = 'horizontal' | 'vertical' | 'corporate' | 'exhibition'
 export type ProjectStatus = 'draft' | 'published';
 export type MediaType = 'image' | 'video' | 'document' | 'audio';
 export type Language = 'en' | 'ar';
+export type ClientApprovalStatus = 'awaiting' | 'changes_requested' | 'approved';
 
 export interface Theme {
   id: string;
@@ -61,6 +62,60 @@ export interface ProjectSettings {
   seo_og_image_url?: string | null;
   featured_carousel_enabled?: boolean;
   highlights_reel_enabled?: boolean;
+  preview_token?: string;
+  scheduled_publish_at?: string | null;
+  client_approval_status?: ClientApprovalStatus | null;
+  finale_enabled?: boolean;
+  finale_title_en?: string | null;
+  finale_title_ar?: string | null;
+  finale_message_en?: string | null;
+  finale_message_ar?: string | null;
+  visitor_counter_enabled?: boolean;
+  visitor_counter_context_en?: string | null;
+  visitor_counter_context_ar?: string | null;
+  visitor_counter_offset?: number;
+  welcome_video_enabled?: boolean;
+  welcome_video_url?: string | null;
+  welcome_video_title_en?: string | null;
+  welcome_video_title_ar?: string | null;
+  welcome_video_skip_en?: string | null;
+  welcome_video_skip_ar?: string | null;
+  impact_totals_enabled?: boolean;
+  on_this_day_enabled?: boolean;
+  feedback_ticker_enabled?: boolean;
+  sponsor_spotlight_enabled?: boolean;
+  sponsors_json?: string | null;
+  access_password_enabled?: boolean;
+  access_password?: string | null;
+  anniversary_enabled?: boolean;
+  anniversary_date?: string | null;
+  anniversary_label_en?: string | null;
+  anniversary_label_ar?: string | null;
+  photo_wall_enabled?: boolean;
+  soundscapes_enabled?: boolean;
+  soundscape_url?: string | null;
+  daily_highlight_enabled?: boolean;
+  finale_lead_enabled?: boolean;
+  finale_lead_url?: string | null;
+  finale_lead_text_en?: string | null;
+  finale_lead_text_ar?: string | null;
+  sponsor_counter_enabled?: boolean;
+  sponsor_interstitial_enabled?: boolean;
+  offline_cache_enabled?: boolean;
+  welcome_card_enabled?: boolean;
+  audience_paths_enabled?: boolean;
+  audience_paths_json?: string | null;
+  favorites_recap_enabled?: boolean;
+  in_app_reel_enabled?: boolean;
+}
+
+export interface VisitorPhoto {
+  id: string;
+  project_id: string;
+  file_url: string;
+  caption: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
 }
 
 export interface ProjectAnalytics {
@@ -71,8 +126,35 @@ export interface ProjectAnalytics {
   language_en: number;
   language_ar: number;
   event_views: Record<string, number>;
+  lead_clicks?: number;
+  share_clicks?: number;
+  event_dwell_seconds?: Record<string, number>;
+  favorite_recap_count?: number;
   updated_at: string;
 }
+
+export type FeedbackStatus = 'comment' | 'approved' | 'needs_changes';
+
+export interface ClientFeedback {
+  id: string;
+  project_id: string;
+  event_id: string | null;
+  media_id?: string | null;
+  media_label?: string | null;
+  reviewer_name: string;
+  comment: string;
+  status: FeedbackStatus;
+  created_at: string;
+}
+
+export interface ProjectTemplateSummary {
+  id: string;
+  name: string;
+  description: string;
+  layout_style: LayoutStyle;
+}
+
+export type ProjectTemplateId = 'blank' | 'corporate' | 'museum' | 'exhibition';
 
 export interface Category {
   id: string;
@@ -84,6 +166,7 @@ export interface Category {
   color: string;
   icon: string | null;
   sort_order: number;
+  soundscape_url?: string | null;
   images?: MediaFile[];
   videos?: MediaFile[];
 }
@@ -113,6 +196,7 @@ export interface MediaFile {
   sort_order: number;
   alt_en: string | null;
   alt_ar: string | null;
+  client_downloadable?: boolean;
 }
 
 export interface TimelineEvent {
@@ -129,6 +213,16 @@ export interface TimelineEvent {
   event_color: string;
   is_featured: boolean;
   sort_order: number;
+  compare_enabled?: boolean;
+  compare_before_media_id?: string | null;
+  compare_after_media_id?: string | null;
+  stat_value?: string | null;
+  stat_label_en?: string | null;
+  stat_label_ar?: string | null;
+  speaker_notes_en?: string | null;
+  speaker_notes_ar?: string | null;
+  virtual_tour_url?: string | null;
+  audio_story_url?: string | null;
   category?: Category | null;
   tags?: Tag[];
   images?: MediaFile[];
@@ -165,13 +259,14 @@ export const LAYOUT_LABELS: Record<LayoutStyle, string> = {
 };
 
 export function getLocalizedField(
-  obj: { title_en?: string; title_ar?: string; description_en?: string; description_ar?: string; name_en?: string; name_ar?: string },
-  field: 'title' | 'description' | 'name',
+  obj: object,
+  field: 'title' | 'description' | 'name' | 'stat_label' | 'speaker_notes',
   lang: Language
 ): string {
-  const key = `${field}_${lang}` as 'title_en' | 'title_ar' | 'description_en' | 'description_ar' | 'name_en' | 'name_ar';
-  const value = obj[key];
+  const record = obj as Record<string, string | undefined | null>;
+  const key = `${field}_${lang}`;
+  const value = record[key];
   if (typeof value === 'string' && value) return value;
-  const fallbackKey = `${field}_en` as 'title_en' | 'description_en' | 'name_en';
-  return obj[fallbackKey] || '';
+  const fallback = record[`${field}_en`];
+  return typeof fallback === 'string' ? fallback : '';
 }

@@ -23,7 +23,10 @@ type TableName =
   | 'event_videos'
   | 'event_documents'
   | 'event_audios'
-  | 'project_analytics';
+  | 'project_analytics'
+  | 'client_feedback'
+  | 'visitor_photos'
+  | 'favorite_recaps';
 
 type DbSchema = Record<TableName, Record<string, unknown>[]>;
 
@@ -42,9 +45,17 @@ const emptyDb = (): DbSchema => ({
   event_documents: [],
   event_audios: [],
   project_analytics: [],
+  client_feedback: [],
+  visitor_photos: [],
+  favorite_recaps: [],
 });
 
 let cache: DbSchema | null = null;
+
+/** Clear in-memory cache so the next read reloads db.json from disk. */
+export function reloadLocalDb(): void {
+  cache = null;
+}
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -86,12 +97,81 @@ function repairStoredUrls(db: DbSchema): boolean {
   return changed;
 }
 
+function normalizeDb(parsed: Partial<DbSchema>): DbSchema {
+  const base = emptyDb();
+  for (const key of Object.keys(base) as TableName[]) {
+    base[key] = Array.isArray(parsed[key])
+      ? (parsed[key] as Record<string, unknown>[])
+      : [];
+  }
+  return base;
+}
+
+function repairProjectRecords(db: DbSchema): boolean {
+  let changed = false;
+  for (const project of db.projects) {
+    const projectId = project.id as string;
+    if (!projectId) continue;
+
+    if (!db.project_settings.some((s) => s.project_id === projectId)) {
+      db.project_settings.push({
+        id: uuidv4(),
+        project_id: projectId,
+        autoplay_enabled: true,
+        autoplay_interval_ms: 8000,
+        default_language: 'en',
+        orientation_preference: 'auto',
+        show_shutter_branding: true,
+        splash_enabled: false,
+        cta_enabled: false,
+        preview_token: uuidv4().replace(/-/g, ''),
+        created_at: now(),
+        updated_at: now(),
+      });
+      changed = true;
+    } else {
+      const settings = db.project_settings.find((s) => s.project_id === projectId);
+      if (settings && !settings.preview_token) {
+        settings.preview_token = uuidv4().replace(/-/g, '');
+        settings.updated_at = now();
+        changed = true;
+      }
+    }
+
+    if (!db.project_analytics.some((a) => a.project_id === projectId)) {
+      db.project_analytics.push({
+        id: uuidv4(),
+        project_id: projectId,
+        page_views: 0,
+        splash_starts: 0,
+        cta_clicks: 0,
+        language_en: 0,
+        language_ar: 0,
+        event_views: {},
+        lead_clicks: 0,
+        share_clicks: 0,
+        event_dwell_seconds: {},
+        favorite_recap_count: 0,
+        created_at: now(),
+        updated_at: now(),
+      });
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function repairDb(db: DbSchema): boolean {
+  return repairStoredUrls(db) || repairProjectRecords(db);
+}
+
 function load(): DbSchema {
   ensureDataDir();
   if (cache) return cache;
   if (fs.existsSync(DB_FILE)) {
-    cache = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) as DbSchema;
-    if (repairStoredUrls(cache)) persist();
+    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8')) as Partial<DbSchema>;
+    cache = normalizeDb(parsed);
+    if (repairDb(cache)) persist();
     return cache;
   }
   cache = emptyDb();
@@ -101,7 +181,9 @@ function load(): DbSchema {
 
 function persist() {
   ensureDataDir();
-  if (cache) fs.writeFileSync(DB_FILE, JSON.stringify(cache, null, 2), 'utf-8');
+  if (!cache) return;
+  cache = normalizeDb(cache);
+  fs.writeFileSync(DB_FILE, JSON.stringify(cache, null, 2), 'utf-8');
 }
 
 function now() {
@@ -244,6 +326,9 @@ class QueryBuilder {
 
   private execute(): QueryResult {
     const db = load();
+    if (!db[this.table]) {
+      db[this.table] = [];
+    }
     const table = db[this.table];
 
     if (this.insertRows) {

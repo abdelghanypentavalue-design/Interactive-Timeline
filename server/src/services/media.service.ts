@@ -4,6 +4,7 @@ import { getSupabase, type MediaType } from '../lib/supabase.js';
 import { config } from '../config.js';
 import { getMediaTypeFromFile } from '../middleware/upload.js';
 import { getPublicMediaUrl } from '../lib/media-url.js';
+import { extractVideoThumbnail } from '../lib/video-thumbnail.js';
 
 interface UploadResult {
   id: string;
@@ -56,6 +57,21 @@ async function saveRawFile(
         .from(config.storage.bucket)
         .upload(thumbName, thumbBuffer, { contentType: 'image/webp', upsert: false });
       if (!thumbError) thumbnailUrl = getPublicMediaUrl(thumbName);
+    } catch {
+      /* thumbnail optional */
+    }
+  }
+
+  if (type === 'video') {
+    try {
+      const thumbBuffer = await extractVideoThumbnail(file.buffer);
+      if (thumbBuffer) {
+        const thumbName = `${projectId}/thumb_${uuidv4()}.webp`;
+        const { error: thumbError } = await supabase.storage
+          .from(config.storage.bucket)
+          .upload(thumbName, thumbBuffer, { contentType: 'image/webp', upsert: false });
+        if (!thumbError) thumbnailUrl = getPublicMediaUrl(thumbName);
+      }
     } catch {
       /* thumbnail optional */
     }
@@ -154,6 +170,19 @@ export async function uploadMediaFile(
   } catch {
     return saveRawFile(supabase, file, projectId, eventId, categoryId, 'image');
   }
+}
+
+export async function updateMediaFile(mediaId: string, data: Record<string, unknown>) {
+  const supabase = getSupabase();
+  const { data: media, error } = await supabase
+    .from('media_files')
+    .update(data)
+    .eq('id', mediaId)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return media;
 }
 
 export async function deleteMediaFile(mediaId: string): Promise<void> {

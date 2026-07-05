@@ -1,3 +1,5 @@
+import { uploadFormData } from './upload';
+
 const API_BASE = '/api';
 
 class ApiError extends Error {
@@ -66,7 +68,7 @@ export const api = {
     get: (id: string) => request<import('../types').ProjectFull>(`/projects/${id}`),
     previewBySlug: (slug: string) =>
       request<import('../types').ProjectFull>(`/projects/preview/slug/${slug}`),
-    create: (data: Partial<import('../types').Project>) =>
+    create: (data: Partial<import('../types').Project> & { template_id?: import('../types').ProjectTemplateId }) =>
       request<import('../types').Project>('/projects', { method: 'POST', body: JSON.stringify(data) }),
     update: (id: string, data: Partial<import('../types').Project>) =>
       request<import('../types').Project>(`/projects/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -83,6 +85,30 @@ export const api = {
       request(`/projects/${id}/theme`, { method: 'PUT', body: JSON.stringify(data) }),
     getAnalytics: (id: string) =>
       request<import('../types').ProjectAnalytics>(`/projects/${id}/analytics`),
+    export: (id: string) =>
+      request<{ version: number; exported_at: string; project: import('../types').ProjectFull }>(
+        `/projects/${id}/export`
+      ),
+    import: (bundle: { version?: number; project?: import('../types').ProjectFull }) =>
+      request<import('../types').ProjectFull>('/projects/import', {
+        method: 'POST',
+        body: JSON.stringify(bundle),
+      }),
+    listTemplates: () =>
+      request<import('../types').ProjectTemplateSummary[]>('/projects/templates/list'),
+    getFeedback: (id: string) =>
+      request<import('../types').ClientFeedback[]>(`/projects/${id}/feedback`),
+    deleteFeedback: (projectId: string, feedbackId: string) =>
+      request(`/projects/${projectId}/feedback/${feedbackId}`, { method: 'DELETE' }),
+    regeneratePreviewToken: (id: string) =>
+      request<{ preview_token: string }>(`/projects/${id}/regenerate-preview-token`, { method: 'POST' }),
+    getVisitorPhotos: (id: string) =>
+      request<import('../types').VisitorPhoto[]>(`/projects/${id}/visitor-photos`),
+    updateVisitorPhoto: (projectId: string, photoId: string, status: 'approved' | 'rejected') =>
+      request(`/projects/${projectId}/visitor-photos/${photoId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      }),
   },
 
   events: {
@@ -98,6 +124,10 @@ export const api = {
       }),
     delete: (projectId: string, eventId: string) =>
       request(`/projects/${projectId}/events/${eventId}`, { method: 'DELETE' }),
+    duplicate: (projectId: string, eventId: string) =>
+      request<import('../types').TimelineEvent>(`/projects/${projectId}/events/${eventId}/duplicate`, {
+        method: 'POST',
+      }),
     reorder: (projectId: string, items: { id: string; sort_order: number }[]) =>
       request(`/projects/${projectId}/events/reorder`, {
         method: 'PUT',
@@ -131,33 +161,59 @@ export const api = {
   },
 
   media: {
-    upload: (projectId: string, file: File, eventId?: string) => {
+    upload: (
+      projectId: string,
+      file: File,
+      eventId?: string,
+      onProgress?: (percent: number) => void
+    ) => {
       const formData = new FormData();
       formData.append('file', file);
       const endpoint = eventId
         ? `/media/upload/${projectId}/${eventId}`
         : `/media/upload/${projectId}`;
+      if (onProgress) {
+        return uploadFormData<import('../types').MediaFile>(endpoint, formData, onProgress);
+      }
       return request<import('../types').MediaFile>(endpoint, {
         method: 'POST',
         body: formData,
       });
     },
-    uploadToCategory: (projectId: string, categoryId: string, file: File) => {
+    uploadToCategory: (
+      projectId: string,
+      categoryId: string,
+      file: File,
+      onProgress?: (percent: number) => void
+    ) => {
       const formData = new FormData();
       formData.append('file', file);
-      return request<import('../types').MediaFile>(
-        `/media/upload/${projectId}/category/${categoryId}`,
-        { method: 'POST', body: formData }
-      );
+      const endpoint = `/media/upload/${projectId}/category/${categoryId}`;
+      if (onProgress) {
+        return uploadFormData<import('../types').MediaFile>(endpoint, formData, onProgress);
+      }
+      return request<import('../types').MediaFile>(endpoint, {
+        method: 'POST',
+        body: formData,
+      });
     },
     delete: (mediaId: string) => request(`/media/${mediaId}`, { method: 'DELETE' }),
+    update: (mediaId: string, data: { client_downloadable?: boolean }) =>
+      request<import('../types').MediaFile>(`/media/${mediaId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }),
   },
 
   public: {
     getTimeline: (slug: string) =>
       request<import('../types').ProjectFull>(`/timeline/${slug}`),
+    previewTimeline: (slug: string, token: string) =>
+      request<import('../types').ProjectFull>(
+        `/timeline/${slug}/preview?token=${encodeURIComponent(token)}`
+      ),
     search: (slug: string, q: string, lang: string) =>
-      request<import('../types').TimelineEvent[]>(
+      request<{ events: import('../types').TimelineEvent[]; departments: import('../types').Category[] }>(
         `/timeline/${slug}/search?q=${encodeURIComponent(q)}&lang=${lang}`
       ),
     track: (slug: string, type: string, meta?: { event_id?: string; language?: string }) =>
@@ -165,6 +221,48 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ type, ...meta }),
       }),
+    getVisitorCount: (slug: string) =>
+      request<{ count: number }>(`/timeline/${slug}/visitors`),
+    getFeedbackQuotes: (slug: string) =>
+      request<{ id: string; reviewer_name: string; comment: string }[]>(
+        `/timeline/${slug}/feedback-quotes`
+      ),
+    getVisitorPhotos: (slug: string) =>
+      request<import('../types').VisitorPhoto[]>(`/timeline/${slug}/photos`),
+    uploadVisitorPhoto: async (slug: string, file: File, caption?: string) => {
+      const form = new FormData();
+      form.append('photo', file);
+      if (caption) form.append('caption', caption);
+      const res = await fetch(`/api/timeline/${slug}/photos`, { method: 'POST', body: form });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Upload failed');
+      }
+      return res.json() as Promise<import('../types').VisitorPhoto>;
+    },
+    submitFeedback: (
+      slug: string,
+      token: string,
+      data: {
+        reviewer_name: string;
+        comment: string;
+        status: import('../types').FeedbackStatus;
+        event_id?: string | null;
+        media_id?: string | null;
+        media_label?: string | null;
+      }
+    ) =>
+      request<import('../types').ClientFeedback>(
+        `/timeline/${slug}/feedback?token=${encodeURIComponent(token)}`,
+        { method: 'POST', body: JSON.stringify(data) }
+      ),
+    submitFavoritesRecap: (slug: string, email: string, eventIds: string[]) =>
+      request<{ recap_token: string; recap_url: string }>(`/timeline/${slug}/favorites-recap`, {
+        method: 'POST',
+        body: JSON.stringify({ email, event_ids: eventIds }),
+      }),
+    getFavoritesRecap: (slug: string, token: string) =>
+      request<{ event_ids: string[]; email: string }>(`/timeline/${slug}/favorites-recap/${token}`),
   },
 };
 

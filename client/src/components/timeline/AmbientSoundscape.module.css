@@ -1,0 +1,20 @@
+.btn {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 46;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+[dir='rtl'] .btn {
+  left: auto;
+  right: 1rem;
+}

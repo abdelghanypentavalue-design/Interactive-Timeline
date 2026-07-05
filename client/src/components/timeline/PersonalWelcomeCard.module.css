@@ -1,0 +1,99 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.card {
+  max-width: 520px;
+  width: 100%;
+  padding: 2rem 1.75rem;
+  border-radius: 20px;
+  border: 1px solid;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.logo {
+  max-height: 56px;
+  width: auto;
+  margin: 0 auto 1rem;
+  object-fit: contain;
+}
+
+.kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.sub {
+  font-size: 0.9375rem;
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.paths {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.pathsLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  opacity: 0.8;
+}
+
+.pathGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.pathBtn,
+.pathActive {
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.2s;
+}
+
+.pathActive {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cta {
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .pathGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -12,9 +12,20 @@ import {
 } from '../validators/schemas.js';
 import * as projectService from '../services/project.service.js';
 import * as analyticsService from '../services/analytics.service.js';
+import * as feedbackService from '../services/feedback.service.js';
+import * as visitorPhotoService from '../services/visitor-photo.service.js';
 import { paramId } from '../utils/params.js';
 
 const router = Router();
+
+router.get(
+  '/templates/list',
+  authenticate,
+  asyncHandler(async (_req, res) => {
+    const templates = await projectService.listProjectTemplates();
+    res.json(templates);
+  })
+);
 
 router.get(
   '/',
@@ -33,6 +44,25 @@ router.get(
   asyncHandler(async (req, res) => {
     const project = await projectService.getProjectBySlug(paramId(req.params.slug), false);
     res.json(project);
+  })
+);
+
+router.post(
+  '/import',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const project = await projectService.importProjectBundle(req.body);
+    res.status(201).json(project);
+  })
+);
+
+router.get(
+  '/:id/export',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    const bundle = await projectService.exportProjectBundle(paramId(req.params.id));
+    res.json(bundle);
   })
 );
 
@@ -115,6 +145,16 @@ router.put(
 );
 
 router.post(
+  '/:id/regenerate-preview-token',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    const token = await projectService.regeneratePreviewToken(paramId(req.params.id));
+    res.json({ preview_token: token });
+  })
+);
+
+router.post(
   '/:id/publish',
   authenticate,
   validateParams(uuidParamSchema),
@@ -141,6 +181,55 @@ router.get(
   asyncHandler(async (req, res) => {
     const analytics = await analyticsService.getAnalytics(paramId(req.params.id));
     res.json(analytics);
+  })
+);
+
+router.get(
+  '/:id/feedback',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    const feedback = await feedbackService.getProjectFeedback(paramId(req.params.id));
+    res.json(feedback);
+  })
+);
+
+router.delete(
+  '/:id/feedback/:feedbackId',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    await feedbackService.deleteClientFeedback(paramId(req.params.feedbackId), paramId(req.params.id));
+    res.status(204).send();
+  })
+);
+
+router.get(
+  '/:id/visitor-photos',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    const photos = await visitorPhotoService.getProjectVisitorPhotos(paramId(req.params.id));
+    res.json(photos);
+  })
+);
+
+router.patch(
+  '/:id/visitor-photos/:photoId',
+  authenticate,
+  validateParams(uuidParamSchema),
+  asyncHandler(async (req, res) => {
+    const status = req.body.status as 'approved' | 'rejected';
+    if (status !== 'approved' && status !== 'rejected') {
+      res.status(400).json({ error: 'status must be approved or rejected' });
+      return;
+    }
+    await visitorPhotoService.updateVisitorPhotoStatus(
+      paramId(req.params.photoId),
+      paramId(req.params.id),
+      status
+    );
+    res.json({ ok: true });
   })
 );
 

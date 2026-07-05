@@ -1,0 +1,64 @@
+.toggle {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1rem;
+  z-index: 380;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.toggle:hover {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+[dir='rtl'] .toggle {
+  right: auto;
+  left: 1rem;
+}
+
+:global([data-cinema='true']) {
+  overflow: hidden !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+}
+
+:global([data-cinema='true'] [data-cinema-chrome]) {
+  display: none !important;
+}
+
+:global([data-cinema='true'] [data-cinema-main]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 170 !important;
+  display: block !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 3.5rem 1rem 5rem !important;
+  background: #000 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
+}
+
+:global([data-cinema='true'] [data-cinema-events]) {
+  width: 100% !important;
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  padding-bottom: 2rem !important;
+  overflow: visible !important;
+}
+
+:global([data-cinema='true'] [data-cinema-hide]) {
+  display: none !important;
+}

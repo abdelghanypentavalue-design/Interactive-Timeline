@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Search } from 'lucide-react';
 import type { ProjectFull, Theme, Language, TimelineEvent, Category, MediaFile } from '../../types';
 import { getLocalizedField } from '../../types';
 import { bestImageUrl, resolveMediaUrl } from '../../lib/mediaUrl';
 import { useTimelineStore } from '../../stores/timelineStore';
+import { departmentGroupMatchesQuery } from '../../lib/timelineSearch';
 import styles from './DepartmentsShowcase.module.css';
 
 interface Props {
   project: ProjectFull;
   theme: Theme;
   language: Language;
+  initialDepartmentId?: string | null;
 }
 
 interface DeptGroup {
@@ -21,9 +25,28 @@ function deptMediaCount(cat: Category | null) {
   return (cat.images?.length || 0) + (cat.videos?.length || 0);
 }
 
-export default function DepartmentsShowcase({ project, theme, language }: Props) {
+function tileVariant(index: number) {
+  const sizes = ['large', 'medium', 'small', 'wide'] as const;
+  return {
+    size: sizes[index % sizes.length],
+    drift: (index % 5) - 2,
+    rotate: (index % 3) - 1,
+  };
+}
+
+export default function DepartmentsShowcase({ project, theme, language, initialDepartmentId }: Props) {
   const openMediaViewer = useTimelineStore((s) => s.openMediaViewer);
-  const [activeDept, setActiveDept] = useState<string | 'all'>('all');
+  const filterCategoryId = useTimelineStore((s) => s.filterCategoryId);
+  const setFilterCategoryId = useTimelineStore((s) => s.setFilterCategoryId);
+  const [deptQuery, setDeptQuery] = useState('');
+
+  useEffect(() => {
+    if (initialDepartmentId) {
+      setFilterCategoryId(initialDepartmentId);
+    }
+  }, [initialDepartmentId, setFilterCategoryId]);
+
+  const activeDept = filterCategoryId || 'all';
 
   const groups = useMemo(() => {
     const events = project.events || [];
@@ -64,8 +87,23 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
     );
   }
 
-  const visibleGroups =
-    activeDept === 'all' ? groups : groups.filter((g) => (g.category?.id || 'general') === activeDept);
+  const visibleGroups = useMemo(() => {
+    if (activeDept === 'all') return groups;
+    return groups.filter((g) => (g.category?.id || 'general') === activeDept);
+  }, [activeDept, groups]);
+
+  useEffect(() => {
+    if (!filterCategoryId || filterCategoryId === 'general') return;
+    const hasDept = groups.some((g) => g.category?.id === filterCategoryId);
+    if (!hasDept) {
+      setFilterCategoryId('');
+    }
+  }, [filterCategoryId, groups, setFilterCategoryId]);
+
+  const filteredGroups = useMemo(
+    () => visibleGroups.filter((g) => departmentGroupMatchesQuery(g, deptQuery, language)),
+    [visibleGroups, deptQuery, language]
+  );
 
   const deptLabel = (g: DeptGroup) =>
     g.category
@@ -89,12 +127,36 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
 
   return (
     <div className={styles.showcase}>
-      <div className={styles.tabs}>
+      <div className={styles.deptSearchWrap}>
+        <Search size={16} className={styles.deptSearchIcon} />
+        <input
+          type="search"
+          className={styles.deptSearchInput}
+          value={deptQuery}
+          onChange={(e) => setDeptQuery(e.target.value)}
+          placeholder={
+            language === 'ar' ? 'بحث في الأقسام...' : 'Search departments...'
+          }
+          aria-label={language === 'ar' ? 'بحث في الأقسام' : 'Search departments'}
+        />
+        {deptQuery && (
+          <button type="button" className={styles.deptSearchClear} onClick={() => setDeptQuery('')}>
+            ×
+          </button>
+        )}
+      </div>
+
+      <motion.div
+        className={styles.tabs}
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
         <button
           type="button"
           className={activeDept === 'all' ? styles.activeTab : ''}
           style={activeDept === 'all' ? { borderColor: theme.accent_color, color: theme.accent_color } : {}}
-          onClick={() => setActiveDept('all')}
+          onClick={() => setFilterCategoryId('')}
         >
           {language === 'ar' ? 'جميع الأقسام' : 'All Departments'}
         </button>
@@ -110,15 +172,27 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
                   ? { borderColor: g.category?.color || theme.accent_color, color: g.category?.color || theme.accent_color }
                   : {}
               }
-              onClick={() => setActiveDept(id)}
+              onClick={() => setFilterCategoryId(id)}
             >
               {deptLabel(g)}
             </button>
           );
         })}
-      </div>
+      </motion.div>
 
-      {visibleGroups.map((group) => {
+      {deptQuery && filteredGroups.length === 0 && (
+        <p className={styles.noDeptResults}>
+          {language === 'ar' ? 'لا توجد أقسام مطابقة' : 'No matching departments'}
+        </p>
+      )}
+
+      {activeDept !== 'all' && !deptQuery && filteredGroups.length === 0 && (
+        <p className={styles.noDeptResults}>
+          {language === 'ar' ? 'لا توجد محتويات في هذا القسم' : 'No content in this department'}
+        </p>
+      )}
+
+      {filteredGroups.map((group, groupIndex) => {
         const deptMedia = [
           ...(group.category?.images || []),
           ...(group.category?.videos || []),
@@ -126,23 +200,32 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
         const desc = group.category
           ? getLocalizedField(group.category, 'description', language)
           : '';
+        const accent = group.category?.color || theme.accent_color;
 
         return (
-          <section key={group.category?.id || 'general'} className={styles.department}>
+          <motion.section
+            key={group.category?.id || 'general'}
+            className={styles.department}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.5, delay: groupIndex * 0.08 }}
+          >
             <header className={styles.deptHeader}>
-              <span
+              <motion.span
                 className={styles.deptBadge}
-                style={{
-                  background: `${group.category?.color || theme.accent_color}33`,
-                  color: group.category?.color || theme.accent_color,
-                }}
+                style={{ background: `${accent}33`, color: accent }}
+                initial={{ scale: 0.9 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
               >
                 {deptLabel(group)}
-              </span>
+              </motion.span>
               <span className={styles.deptCount}>
                 {deptMedia.length > 0 && (
                   <>
-                    {deptMedia.length} {language === 'ar' ? 'وسائط' : deptMedia.length === 1 ? 'media' : 'media'}
+                    {deptMedia.length} {language === 'ar' ? 'وسائط' : 'media'}
                     {group.events.length > 0 && ' · '}
                   </>
                 )}
@@ -155,38 +238,112 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
               </span>
             </header>
 
-            {desc && <p className={styles.deptDesc}>{desc}</p>}
+            {desc && (
+              <motion.p
+                className={styles.deptDesc}
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.15 }}
+              >
+                {desc}
+              </motion.p>
+            )}
 
             {deptMedia.length > 0 && (
               <div className={styles.workSection}>
-                <h4 className={styles.workTitle}>
+                <motion.h4
+                  className={styles.workTitle}
+                  style={{ color: accent }}
+                  initial={{ opacity: 0, x: -12 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                >
                   {language === 'ar' ? 'أعمال الشركة' : 'Company Work'}
-                </h4>
-                <div className={styles.workGrid}>
-                  {deptMedia.map((m, i) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={styles.workItem}
-                      onClick={() => openDeptMedia(deptMedia, i, deptLabel(group))}
-                    >
-                      {m.media_type === 'image' ? (
-                        <img src={bestImageUrl(m)} alt={m.original_name} loading="lazy" />
-                      ) : (
-                        <span className={styles.videoThumb}>
-                          <span className={styles.playIcon}>▶</span>
-                          {m.original_name}
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                </motion.h4>
+                <div className={styles.workMosaic}>
+                  {deptMedia.map((m, i) => {
+                    const { size, drift, rotate } = tileVariant(i);
+                    const floatDuration = 4.5 + (i % 4);
+                    const isVideo = m.media_type === 'video';
+                    const thumb = isVideo ? null : bestImageUrl(m);
+
+                    return (
+                      <motion.button
+                        key={m.id}
+                        type="button"
+                        className={`${styles.workItem} ${styles[size]}`}
+                        style={{
+                          borderColor: `${accent}44`,
+                          marginTop: drift * 5,
+                        }}
+                        initial={{ opacity: 0, scale: 0.82, rotate: rotate * 2 }}
+                        whileInView={{ opacity: 1, scale: 1, rotate }}
+                        viewport={{ once: true, margin: '-30px' }}
+                        animate={{
+                          y: [0, -10 - (i % 3) * 4, 0],
+                          boxShadow: [
+                            `0 4px 20px ${accent}22`,
+                            `0 12px 32px ${accent}44`,
+                            `0 4px 20px ${accent}22`,
+                          ],
+                        }}
+                        transition={{
+                          opacity: { duration: 0.5, delay: i * 0.07 },
+                          scale: { duration: 0.5, delay: i * 0.07, type: 'spring', stiffness: 200 },
+                          y: {
+                            duration: floatDuration,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                            delay: i * 0.25,
+                          },
+                          boxShadow: {
+                            duration: floatDuration,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                            delay: i * 0.25,
+                          },
+                        }}
+                        whileHover={{ scale: 1.06, rotate: 0, zIndex: 10 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => openDeptMedia(deptMedia, i, deptLabel(group))}
+                      >
+                        {isVideo ? (
+                          <>
+                            <video
+                              src={resolveMediaUrl(m.file_url)}
+                              poster={m.thumbnail_url ? resolveMediaUrl(m.thumbnail_url) : undefined}
+                              muted
+                              playsInline
+                              preload="auto"
+                              className={styles.workVideo}
+                              onLoadedMetadata={(e) => {
+                                const v = e.currentTarget;
+                                if (v.currentTime === 0) v.currentTime = 0.1;
+                              }}
+                            />
+                            <span className={styles.videoOverlay}>
+                              <motion.span
+                                animate={{ scale: [1, 1.2, 1] }}
+                                transition={{ duration: 1.8, repeat: Infinity }}
+                              >
+                                ▶
+                              </motion.span>
+                            </span>
+                          </>
+                        ) : thumb ? (
+                          <img src={thumb} alt={m.original_name} loading="lazy" />
+                        ) : null}
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {group.events.length > 0 && (
               <div className={styles.membersGrid}>
-                {group.events.map((event) => {
+                {group.events.map((event, i) => {
                   const title = getLocalizedField(event, 'title', language);
                   const eventDesc = getLocalizedField(event, 'description', language);
                   const images = event.images || [];
@@ -197,9 +354,18 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
                       : null;
 
                   return (
-                    <article key={event.id} className={styles.memberCard} style={{ borderColor: `${theme.accent_color}22` }}>
+                    <motion.article
+                      key={event.id}
+                      className={styles.memberCard}
+                      style={{ borderColor: `${accent}33` }}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.45, delay: i * 0.06 }}
+                      whileHover={{ y: -4, boxShadow: `0 12px 28px ${accent}22` }}
+                    >
                       {cover && (
-                        <button
+                        <motion.button
                           type="button"
                           className={styles.memberPhoto}
                           onClick={() => {
@@ -210,15 +376,22 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
                               );
                             }
                           }}
+                          whileHover={{ scale: 1.03 }}
                         >
-                          <img src={cover} alt={title} loading="lazy" />
+                          <motion.img
+                            src={cover}
+                            alt={title}
+                            loading="lazy"
+                            animate={{ scale: [1, 1.04, 1] }}
+                            transition={{ duration: 6 + (i % 3), repeat: Infinity, ease: 'easeInOut' }}
+                          />
                           {images.length > 1 && <span className={styles.photoCount}>+{images.length - 1}</span>}
-                        </button>
+                        </motion.button>
                       )}
                       <div className={styles.memberInfo}>
                         <h3>{title}</h3>
                         {event.year && (
-                          <span className={styles.year} style={{ color: theme.accent_color }}>
+                          <span className={styles.year} style={{ color: accent }}>
                             {event.year}
                           </span>
                         )}
@@ -226,29 +399,30 @@ export default function DepartmentsShowcase({ project, theme, language }: Props)
                       </div>
                       {images.length > 1 && (
                         <div className={styles.thumbRow}>
-                          {images.slice(0, 4).map((img, i) => (
-                            <button
+                          {images.slice(0, 4).map((img, ti) => (
+                            <motion.button
                               key={img.id}
                               type="button"
+                              whileHover={{ scale: 1.1 }}
                               onClick={() =>
                                 openMediaViewer(
                                   images.map((im) => ({ url: bestImageUrl(im), type: 'image', alt: title })),
-                                  i
+                                  ti
                                 )
                               }
                             >
                               <img src={bestImageUrl(img)} alt="" loading="lazy" />
-                            </button>
+                            </motion.button>
                           ))}
                           {images.length > 4 && <span className={styles.more}>+{images.length - 4}</span>}
                         </div>
                       )}
-                    </article>
+                    </motion.article>
                   );
                 })}
               </div>
             )}
-          </section>
+          </motion.section>
         );
       })}
     </div>

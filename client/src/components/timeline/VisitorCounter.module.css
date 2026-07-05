@@ -1,0 +1,33 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  margin: 0 1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+  text-align: center;
+}
+
+.bar span {
+  line-height: 1.35;
+}
+
+.sponsor {
+  opacity: 0.85;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    margin: 0 0.75rem 0.5rem;
+    font-size: 0.6875rem;
+    padding: 0.4rem 0.75rem;
+  }
+}

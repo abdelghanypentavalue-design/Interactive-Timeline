@@ -66,3 +66,18 @@
     align-items: stretch;
   }
 }
+
+.recapFab {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 1rem;
+  z-index: 120;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}

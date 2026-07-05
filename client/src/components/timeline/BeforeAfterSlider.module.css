@@ -1,0 +1,98 @@
+.wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 1.25rem;
+}
+
+.slider {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--ss-radius, 12px);
+  overflow: hidden;
+  border: 1px solid;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.after,
+.before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.beforeClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+.before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.handle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.labelBefore,
+.labelAfter {
+  position: absolute;
+  top: 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.labelBefore {
+  left: 0.65rem;
+}
+
+.labelAfter {
+  right: 0.65rem;
+}
+
+[dir='rtl'] .labelBefore {
+  left: auto;
+  right: 0.65rem;
+}
+
+[dir='rtl'] .labelAfter {
+  right: auto;
+  left: 0.65rem;
+}

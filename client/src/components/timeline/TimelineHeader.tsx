@@ -4,6 +4,7 @@ import { useTimelineStore } from '../../stores/timelineStore';
 import { trackTimelineEvent } from '../../lib/analytics';
 import { getLocalizedField } from '../../types';
 import { resolveMediaUrl } from '../../lib/mediaUrl';
+import { saveLanguageChoice } from '../../lib/timelineEngagement';
 import styles from './TimelineHeader.module.css';
 
 interface Props {
@@ -99,6 +100,7 @@ export default function TimelineHeader({ project, theme }: Props) {
           onClick={() => {
             const next = language === 'en' ? 'ar' : 'en';
             setLanguage(next);
+            saveLanguageChoice(project.slug, next);
             trackTimelineEvent(project.slug, 'language_switch', { language: next });
             markInteraction();
           }}

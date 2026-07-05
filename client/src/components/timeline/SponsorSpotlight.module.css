@@ -1,0 +1,70 @@
+.card {
+  position: fixed;
+  bottom: 5.5rem;
+  right: 1rem;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(280px, calc(100vw - 2rem));
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tagline {
+  font-size: 0.6875rem;
+  opacity: 0.75;
+  line-height: 1.25;
+}
+
+.icon {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+[dir='rtl'] .card {
+  right: auto;
+  left: 1rem;
+}
+
+@media (max-width: 640px) {
+  .card {
+    bottom: 4.5rem;
+    right: 0.75rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  [dir='rtl'] .card {
+    left: 0.75rem;
+  }
+}

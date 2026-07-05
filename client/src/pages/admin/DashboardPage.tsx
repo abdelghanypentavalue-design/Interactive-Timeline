@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Plus, Search, Copy, ExternalLink, Trash2, Eye } from 'lucide-react';
+import { Plus, Search, Copy, ExternalLink, Trash2, Eye, Upload } from 'lucide-react';
 import { api } from '../../lib/api';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import type { Project } from '../../types';
+import type { Project, ProjectTemplateId } from '../../types';
 import styles from './DashboardPage.module.css';
 
 export default function DashboardPage() {
@@ -16,7 +16,13 @@ export default function DashboardPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showCreate, setShowCreate] = useState(false);
-  const [newProject, setNewProject] = useState({ title_en: '', company_name: '', title_ar: '' });
+  const [newProject, setNewProject] = useState({
+    title_en: '',
+    company_name: '',
+    title_ar: '',
+    template_id: 'blank' as ProjectTemplateId,
+  });
+  const importInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -27,6 +33,11 @@ export default function DashboardPage() {
     queryKey: ['projects', debouncedSearch],
     queryFn: () => api.projects.list(debouncedSearch || undefined),
     placeholderData: keepPreviousData,
+  });
+
+  const { data: templates } = useQuery({
+    queryKey: ['project-templates'],
+    queryFn: () => api.projects.listTemplates(),
   });
 
   const createMutation = useMutation({
@@ -48,6 +59,28 @@ export default function DashboardPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
   });
 
+  const importMutation = useMutation({
+    mutationFn: (bundle: { version?: number; project?: import('../../types').ProjectFull }) =>
+      api.projects.import(bundle),
+    onSuccess: (project) => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      navigate(`/admin/projects/${project.id}`);
+    },
+  });
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const bundle = JSON.parse(text);
+      importMutation.mutate(bundle);
+    } catch {
+      alert('Invalid export file. Please upload a JSON file exported from Shutter Studio.');
+    }
+    e.target.value = '';
+  };
+
   if (isLoading && projects === undefined) return <LoadingSpinner />;
 
   return (
@@ -57,9 +90,26 @@ export default function DashboardPage() {
           <h1>Timeline Projects</h1>
           <p>Manage interactive timelines for your clients</p>
         </div>
-        <Button icon={<Plus size={18} />} onClick={() => setShowCreate(true)}>
-          New Project
-        </Button>
+        <div className={styles.headerActions}>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={handleImportFile}
+          />
+          <Button
+            variant="secondary"
+            icon={<Upload size={18} />}
+            onClick={() => importInputRef.current?.click()}
+            loading={importMutation.isPending}
+          >
+            Import Project
+          </Button>
+          <Button icon={<Plus size={18} />} onClick={() => setShowCreate(true)}>
+            New Project
+          </Button>
+        </div>
       </header>
 
       <div className={styles.searchBar}>
@@ -118,6 +168,25 @@ export default function DashboardPage() {
             value={newProject.company_name}
             onChange={(e) => setNewProject({ ...newProject, company_name: e.target.value })}
           />
+          <div className={styles.templatePicker}>
+            <label className={styles.templateLabel}>Project Template</label>
+            <div className={styles.templateGrid}>
+              {(templates || [
+                { id: 'blank', name: 'Blank', description: 'Empty timeline', layout_style: 'horizontal' },
+              ]).map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  className={`${styles.templateCard} ${newProject.template_id === tpl.id ? styles.templateActive : ''}`}
+                  onClick={() => setNewProject({ ...newProject, template_id: tpl.id as ProjectTemplateId })}
+                >
+                  <strong>{tpl.name}</strong>
+                  <span>{tpl.description}</span>
+                  <em>{tpl.layout_style}</em>
+                </button>
+              ))}
+            </div>
+          </div>
           <Button
             onClick={() => createMutation.mutate()}
             loading={createMutation.isPending}

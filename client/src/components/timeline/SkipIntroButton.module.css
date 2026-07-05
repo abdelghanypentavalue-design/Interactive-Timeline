@@ -1,0 +1,22 @@
+.skip {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 210;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+[dir='rtl'] .skip {
+  right: auto;
+  left: 1rem;
+}
+
+:global(.ss-reduced-motion) .skip {
+  font-weight: 700;
+}

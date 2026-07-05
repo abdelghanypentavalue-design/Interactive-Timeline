@@ -20,7 +20,7 @@ export default function MuseumLayout({ events, theme, language }: Props) {
     <div className={styles.container}>
       <div className={styles.artifact}>
         <motion.div
-          key={event?.id}
+          key={event?.id ?? `event-${activeIndex}`}
           className={styles.display}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}

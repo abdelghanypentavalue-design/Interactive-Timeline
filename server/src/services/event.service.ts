@@ -1,4 +1,96 @@
 import { getSupabase } from '../lib/supabase.js';
+import type { MediaFile } from '../lib/supabase.js';
+
+async function cloneMediaRecord(
+  projectId: string,
+  media: MediaFile,
+  eventId?: string | null,
+  categoryId?: string | null
+) {
+  const supabase = getSupabase();
+  const { id: _id, project_id: _pid, event_id: _eid, category_id: _cid, ...rest } = media;
+  const { data: row, error } = await supabase
+    .from('media_files')
+    .insert({
+      ...rest,
+      project_id: projectId,
+      event_id: eventId || null,
+      category_id: categoryId || null,
+    })
+    .select()
+    .single();
+
+  if (error || !row) throw new Error(error?.message || 'Failed to clone media');
+
+  if (eventId) {
+    await linkMediaToEvent(
+      eventId,
+      row.id as string,
+      row.media_type as 'image' | 'video' | 'document' | 'audio'
+    );
+  } else if (categoryId) {
+    await linkMediaToCategory(categoryId, row.id as string);
+  }
+
+  return row;
+}
+
+export async function duplicateEvent(projectId: string, eventId: string) {
+  const supabase = getSupabase();
+  const { data: event, error } = await supabase
+    .from('timeline_events')
+    .select('*')
+    .eq('id', eventId)
+    .eq('project_id', projectId)
+    .single();
+
+  if (error || !event) throw Object.assign(new Error('Event not found'), { status: 404 });
+
+  const { data: tagRows } = await supabase.from('event_tags').select('tag_id').eq('event_id', eventId);
+  const { data: mediaFiles } = await supabase.from('media_files').select('*').eq('event_id', eventId);
+
+  const {
+    id: _id,
+    created_at: _ca,
+    updated_at: _ua,
+    compare_before_media_id,
+    compare_after_media_id,
+    compare_enabled,
+    ...eventData
+  } = event as Record<string, unknown>;
+
+  const created = await createEvent(projectId, {
+    ...eventData,
+    title_en: `${event.title_en} (Copy)`,
+    sort_order: ((event.sort_order as number) ?? 0) + 1,
+    tag_ids: (tagRows || []).map((r: { tag_id: string }) => r.tag_id),
+    compare_enabled: false,
+    compare_before_media_id: null,
+    compare_after_media_id: null,
+  });
+
+  const newEventId = created.id as string;
+  const mediaIdMap = new Map<string, string>();
+
+  for (const m of (mediaFiles || []) as MediaFile[]) {
+    const row = await cloneMediaRecord(projectId, m, newEventId, null);
+    mediaIdMap.set(m.id, row.id as string);
+  }
+
+  if (compare_enabled && compare_before_media_id && compare_after_media_id) {
+    const beforeId = mediaIdMap.get(compare_before_media_id as string);
+    const afterId = mediaIdMap.get(compare_after_media_id as string);
+    if (beforeId && afterId) {
+      await updateEvent(newEventId, {
+        compare_enabled: true,
+        compare_before_media_id: beforeId,
+        compare_after_media_id: afterId,
+      });
+    }
+  }
+
+  return created;
+}
 
 export async function createEvent(projectId: string, data: Record<string, unknown>) {
   const supabase = getSupabase();

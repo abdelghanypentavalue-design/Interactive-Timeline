@@ -8,31 +8,42 @@ interface Props {
   videos?: MediaFile[];
   theme: Theme;
   altPrefix?: string;
+  eventId?: string;
 }
 
-export default function MediaGallery({ images = [], videos = [], theme, altPrefix = '' }: Props) {
+export default function MediaGallery({ images = [], videos = [], theme, altPrefix = '', eventId }: Props) {
   const openMediaViewer = useTimelineStore((s) => s.openMediaViewer);
 
   if (images.length === 0 && videos.length === 0) return null;
 
   const openImageAt = (index: number) => {
+    const media = images[index];
     openMediaViewer(
       images.map((img) => ({
         url: bestImageUrl(img),
         type: 'image',
         alt: img.original_name,
+        mediaId: img.id,
+        clientDownloadable: Boolean(img.client_downloadable),
+        downloadName: img.original_name,
       })),
-      index
+      index,
+      eventId ? { eventId, mediaId: media?.id } : undefined
     );
   };
 
   const openVideoAt = (index: number) => {
+    const media = videos[index];
     openMediaViewer(
       videos.map((v) => ({
         url: bestImageUrl(v),
         type: 'video',
+        mediaId: v.id,
+        clientDownloadable: Boolean(v.client_downloadable),
+        downloadName: v.original_name,
       })),
-      index
+      index,
+      eventId ? { eventId, mediaId: media?.id } : undefined
     );
   };
 

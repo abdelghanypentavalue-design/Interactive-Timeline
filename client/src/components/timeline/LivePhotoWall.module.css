@@ -1,0 +1,62 @@
+.section {
+  margin: 0.5rem 1rem 1rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.header h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.uploadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: none;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+}
+
+.uploadBtn:disabled {
+  opacity: 0.6;
+}
+
+.msg {
+  font-size: 0.75rem;
+  margin: 0 0 0.5rem;
+  opacity: 0.85;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 0.35rem;
+}
+
+.grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.empty {
+  font-size: 0.8125rem;
+  opacity: 0.55;
+  margin: 0;
+}

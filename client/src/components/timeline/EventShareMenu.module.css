@@ -1,0 +1,56 @@
+.popover {
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid;
+  background: rgba(10, 10, 10, 0.96);
+  backdrop-filter: blur(12px);
+  min-width: 200px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.qr {
+  display: block;
+  margin: 0 auto 0.5rem;
+  border-radius: 8px;
+}
+
+.hint {
+  font-size: 0.6875rem;
+  text-align: center;
+  opacity: 0.75;
+  margin-bottom: 0.5rem;
+  word-break: break-word;
+}
+
+.row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  border: 1px solid;
+  text-decoration: none;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}

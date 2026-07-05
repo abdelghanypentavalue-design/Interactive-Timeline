@@ -101,6 +101,8 @@ export interface ProjectSettings {
   seo_og_image_url?: string | null;
   featured_carousel_enabled?: boolean;
   highlights_reel_enabled?: boolean;
+  preview_token?: string;
+  scheduled_publish_at?: string | null;
 }
 
 export interface TimelineEvent {

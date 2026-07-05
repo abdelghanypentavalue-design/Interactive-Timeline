@@ -25,6 +25,19 @@ router.post(
   })
 );
 
+router.post(
+  '/:eventId/duplicate',
+  authenticate,
+  validateParams(eventIdParamSchema),
+  asyncHandler(async (req, res) => {
+    const event = await eventService.duplicateEvent(
+      paramId(req.params.projectId),
+      paramId(req.params.eventId)
+    );
+    res.status(201).json(event);
+  })
+);
+
 router.put(
   '/reorder',
   authenticate,
